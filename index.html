@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Reading">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#F4F5F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#10161E" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <title>Reading Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+</head>
+<body>
+  <main id="view" tabindex="-1"></main>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <nav id="tabs" aria-label="Main">
+    <button type="button" data-tab="reading">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10.5 5.3 8.2 4.7 5 4.7v13c3.2 0 5.5.6 7 1.8 1.5-1.2 3.8-1.8 7-1.8v-13c-3.2 0-5.5.6-7 1.8Z"/><path d="M12 6.5v13"/></svg>
+      <span>Reading</span>
+    </button>
+    <button type="button" data-tab="library">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h3.5v15H5zM8.5 4.5H12v15H8.5zM14.2 5.6l3.3-.9 3 14-3.3.8z"/></svg>
+      <span>Library</span>
+    </button>
+    <button type="button" data-tab="charts">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19.5V11M10 19.5V5M15 19.5v-6M20 19.5V8"/></svg>
+      <span>Charts</span>
+    </button>
+    <button type="button" data-tab="discover">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+      <span>Discover</span>
+    </button>
+    <button type="button" data-tab="backup">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v10M8 11l4 4 4-4M5 19.5h14"/></svg>
+      <span>Backup</span>
+    </button>
+  </nav>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
