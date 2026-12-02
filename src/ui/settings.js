@@ -1,5 +1,6 @@
 import { exportJson, importJson, daysSinceExport, exportIsOverdue } from '../backup.js';
 import { h } from './dom.js';
+import { cloudSection } from './cloud-section.js';
 import { messageFor } from './messages.js';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -73,6 +74,8 @@ export function renderSettings(root, ctx) {
     type: 'file', accept: 'application/json,.json', hidden: true, 'aria-label': 'Choose a backup file', onchange: doImport,
   });
 
+  const cloud = cloudSection(ctx);
+
   root.replaceChildren(
     h('header', { class: 'top' }, h('h1', {}, 'Backup')),
     h('p', {
@@ -85,5 +88,7 @@ export function renderSettings(root, ctx) {
       h('button', { class: 'btn', type: 'button', onclick: () => picker.click() }, 'Import backup')),
     picker,
     h('p', { class: 'explain' },
-      'Importing adds the books and sessions from a backup. It never deletes anything that is already here.'));
+      'Importing adds the books and sessions from a backup. It never deletes anything that is already here.'),
+    cloud.node);
+  return cloud.cleanup;
 }

@@ -1,7 +1,7 @@
 // Keeps the app working without internet. Everything the app is made of is saved on the
 // phone the first time it opens. When you change any app file, change the number in CACHE
 // so phones pick up the new version.
-const CACHE = 'reading-tracker-v1';
+const CACHE = 'reading-tracker-v3';
 
 const SHELL = [
   './',
@@ -14,12 +14,15 @@ const SHELL = [
   'src/app.js',
   'src/backup.js',
   'src/books.js',
+  'src/cloud.js',
   'src/openlibrary.js',
   'src/stats.js',
   'src/store.js',
+  'src/sync.js',
   'src/suggestions.js',
   'src/timer.js',
   'src/ui/add-book.js',
+  'src/ui/cloud-section.js',
   'src/ui/charts.js',
   'src/ui/discover.js',
   'src/ui/dom.js',

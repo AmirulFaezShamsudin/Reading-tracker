@@ -281,3 +281,9 @@ dialog.sheet::backdrop { background: rgba(8, 12, 18, 0.55); }
 @media (prefers-reduced-motion: reduce) {
   #toast { transition: none; }
 }
+
+/* ---------- cloud backup ---------- */
+.cloud { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.cloud h2 { margin: 0 0 8px; }
+.cloud-status { margin: 0 0 14px; font-weight: 600; }
+.cloud form { margin-bottom: 12px; }

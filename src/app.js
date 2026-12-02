@@ -5,6 +5,8 @@ import { renderCharts } from './ui/charts.js';
 import { renderDiscover } from './ui/discover.js';
 import { renderSettings } from './ui/settings.js';
 import { h, clear } from './ui/dom.js';
+import { createSyncer, forgetSyncMarker } from './sync.js';
+import { loadCloud } from './cloud.js';
 
 // Screens register here. A tab without a renderer shows a short placeholder.
 const RENDERERS = {
@@ -32,6 +34,37 @@ const tabButtons = [...document.querySelectorAll('#tabs button')];
 
 export const getState = () => state;
 
+// Optional cloud backup. All of it is quiet unless the owner has set it up.
+let cloudStatus = null;
+const cloudListeners = new Set();
+const fetchFn = (...args) => fetch(...args);
+const syncer = createSyncer({
+  getState,
+  setState: (change) => update(change),
+  storage,
+  fetchFn,
+  now: () => Date.now(),
+  setTimer: (fn, ms) => setTimeout(fn, ms),
+  clearTimer: (id) => clearTimeout(id),
+  onStatus: (status) => {
+    cloudStatus = status;
+    for (const listener of cloudListeners) listener(status);
+  },
+});
+const cloud = {
+  storage,
+  fetchFn,
+  syncer,
+  status: () => cloudStatus ?? deriveCloudStatus(),
+  subscribe: (listener) => { cloudListeners.add(listener); return () => cloudListeners.delete(listener); },
+};
+function deriveCloudStatus() {
+  const saved = loadCloud(storage);
+  if (!saved.config) return { kind: 'off', lastSavedAt: null };
+  if (!saved.session) return { kind: 'signed-out', lastSavedAt: null };
+  return { kind: 'ok', lastSavedAt: saved.lastSavedAt };
+}
+
 export function toast(message) {
   toastEl.textContent = message;
   toastEl.classList.add('show');
@@ -50,6 +83,7 @@ export function update(change) {
     if (!saveState(storage, state)) {
       toast("Couldn't save your changes. Your phone's storage may be full or blocked.");
     }
+    syncer.notifyChange();
     render();
   }
   return error;
@@ -62,7 +96,7 @@ export function go(tabId) {
   window.scrollTo(0, 0);
 }
 
-const ctx = { getState, update, toast, go, now: () => Date.now() };
+const ctx = { getState, update, toast, go, now: () => Date.now(), cloud };
 
 function render() {
   if (cleanup) cleanup();
@@ -88,11 +122,17 @@ for (const button of tabButtons) {
 // When the phone is unlocked or the app is reopened, redraw so the timer and the
 // "Still reading?" check reflect the real time.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') render();
+  if (document.visibilityState === 'visible') {
+    render();
+    syncer.syncNow();
+  }
 });
 window.addEventListener('pageshow', render);
 
+// If the phone's own data could not be read, it must not be trusted to know what the cloud holds.
+if (loaded.problem === 'unreadable') forgetSyncMarker(storage);
 render();
+syncer.syncNow();
 
 // Save the app on the phone so it also opens without internet.
 if ('serviceWorker' in navigator) {
